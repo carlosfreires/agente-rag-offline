@@ -1,0 +1,22 @@
+{
+  "name": "Agente RAG Offline — Assistente de IA Web Privado",
+  "short_name": "RAG Offline",
+  "description": "Analise contratos, relatórios e documentos sigilosos com IA 100% local no navegador. Seus dados nunca saem do dispositivo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f9",
+  "theme_color": "#2563eb",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    {
+      "src": "icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

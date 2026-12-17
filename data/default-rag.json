@@ -1,0 +1,70 @@
+{
+  "suggestions": [
+    "O que é este Agente RAG Offline?",
+    "Meus dados ficam privados?",
+    "Qual a diferença entre GPU e CPU?",
+    "Como faço para subir um PDF?"
+  ],
+  "chunks": [
+    {
+      "id": 0,
+      "source": "sobre-o-app",
+      "text": "Este Agente RAG Offline é uma aplicação web que combina uma base de conhecimento consultável com um agente de IA que roda inteiramente no seu navegador. Todo o processamento — desde a leitura de documentos até a geração de respostas — acontece localmente, sem enviar dados para servidores externos."
+    },
+    {
+      "id": 1,
+      "source": "sobre-o-app",
+      "text": "Privacidade total: seus documentos, perguntas e respostas nunca saem do dispositivo. Não há backend, banco de dados remoto ou telemetria. Os modelos de IA são baixados uma vez do Hugging Face e executados localmente via WebGPU ou CPU. Depois do primeiro carregamento, a aplicação funciona completamente offline."
+    },
+    {
+      "id": 2,
+      "source": "sobre-o-app",
+      "text": "O sistema suporta dois motores de IA. O modo GPU usa WebGPU via WebLLM e roda modelos como Qwen 2.5 1.5B, Llama 3.2 1B e Gemma 2 2B — respostas rápidas em segundos, mas exige Chrome, Edge ou Brave atualizados. O modo CPU usa Transformers.js em WASM com o modelo SmolLM2 360M — funciona em qualquer navegador moderno mesmo sem GPU, mas é significativamente mais lento."
+    },
+    {
+      "id": 3,
+      "source": "sobre-o-app",
+      "text": "Como escolher entre GPU e CPU: se você usa Chrome, Edge ou Brave recentes e tem uma GPU dedicada ou integrada moderna, escolha GPU — a diferença de velocidade é de 5 a 20 vezes. Se seu navegador não suporta WebGPU, ou se você está em um dispositivo sem GPU (Chromebook, VM, mobile antigo), use CPU. O modo CPU consome menos memória e é mais estável."
+    },
+    {
+      "id": 4,
+      "source": "sobre-o-app",
+      "text": "Para subir documentos, abra o painel Configurar (botão no topo) e clique em 'Clique ou arraste um arquivo' na seção Base de Conhecimento. Você também pode arrastar um arquivo direto para a área. Formatos aceitos: PDF, TXT, MD e JSON. Tamanho máximo: 5 MB por arquivo. PDFs acima de 100 páginas são truncados nas primeiras 100."
+    },
+    {
+      "id": 5,
+      "source": "sobre-o-app",
+      "text": "Formato JSON esperado: um array de objetos, cada um com a propriedade 'text' (obrigatória) e campos opcionais como 'id', 'source' e 'page'. Exemplo: [{\"id\": 0, \"text\": \"conteúdo do bloco\", \"source\": \"manual.pdf\", \"page\": 3}]. Também é aceito um envelope {\"chunks\": [...], \"suggestions\": [...]} para definir sugestões de perguntas rápidas."
+    },
+    {
+      "id": 6,
+      "source": "sobre-o-app",
+      "text": "Como funciona o RAG (Retrieval-Augmented Generation): quando você faz uma pergunta, o sistema primeiro busca os trechos mais relevantes da base usando BM25 (busca lexical com ranking estatístico). Esses trechos são então injetados no prompt do modelo de IA sob um bloco <context>, junto com a persona configurada e o histórico da conversa. O modelo é instruído a responder usando APENAS o contexto fornecido, evitando alucinação."
+    },
+    {
+      "id": 7,
+      "source": "sobre-o-app",
+      "text": "A persona do agente pode ser customizada no campo 'Persona e Regras do Agente' do painel Configurar. O prompt padrão instrui o modelo a responder em português, de forma clara e direta, usando exclusivamente o contexto fornecido e admitindo quando não sabe. Suas alterações são salvas automaticamente no navegador e restauradas ao recarregar a página."
+    },
+    {
+      "id": 8,
+      "source": "sobre-o-app",
+      "text": "Para exportar a base indexada, clique em 'Exportar base (.json)' no rodapé do painel Configurar. O arquivo gerado preserva todos os metadados (id, source, page) e pode ser salvo em /data/default-faq.json no seu GitHub Pages para carregamento automático na próxima visita."
+    },
+    {
+      "id": 9,
+      "source": "sobre-o-app",
+      "text": "Modo consulta (sem IA): ao escolher 'Só consultar os documentos (sem IA)' no diálogo inicial, o chat funciona apenas com busca BM25 — suas perguntas retornam os trechos mais relevantes dos documentos em texto plano, sem invocar nenhum modelo. Útil para consulta rápida ou em dispositivos com poucos recursos."
+    },
+    {
+      "id": 10,
+      "source": "sobre-o-app",
+      "text": "Limitações conhecidas: modelos pequenos (1-2B parâmetros) podem ocasionalmente alucinar mesmo com contexto fornecido; o BM25 é puramente lexical e não detecta sinônimos (considere adicionar termos equivalentes na base de documentos); PDFs escaneados como imagem não têm texto extraível e precisam de OCR prévio; o histórico da conversa é limitado pelo context window do modelo (4K tokens para Qwen 1.5B e Llama 1B)."
+    },
+    {
+      "id": 11,
+      "source": "sobre-o-app",
+      "text": "O histórico da conversa é mantido em memória de sessão e persistido em localStorage. Ao fechar e reabrir a aba, as últimas 20 trocas (pergunta + resposta) são restauradas. O botão 'Limpar Chat' no topo apaga tanto o histórico em memória quanto o persistido, e é útil quando o contexto do modelo estiver ficando cheio."
+    }
+  ]
+}

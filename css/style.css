@@ -1,0 +1,1765 @@
+/* ==========================================================================
+   AGENTE RAG OFFLINE — ESTILOS
+   ============================================================================
+   Design system com 3 temas:
+     • Papel     (light)   — clean, airy, editorial
+     • Obsidiana (dark)    — deep, immersive
+     • Aurora    (aurora)  — premium, gradient glow
+   + auto (segue preferência do sistema via prefers-color-scheme)
+
+   Organização:
+     1)  Temas (variáveis)
+     2)  Reset & base
+     3)  App shell & layout
+     4)  Topbar (glass)
+     5)  Status bar
+     6)  Config panel (bottom-sheet mobile → sidebar desktop, glass)
+     7)  Chat section
+     8)  Messages & bubbles
+     9)  Suggestions (chips)
+     10) Chat input area (glass)
+     11) Buttons
+     12) Consent dialog (<dialog>, glass)
+     13) Utilities (.hidden, .sr-only, .full-width)
+     14) Animações
+     15) Acessibilidade (focus-visible, reduced-motion)
+     16) Responsividade (mobile-first → tablet → desktop)
+     17) Pointer coarse (touch targets ≥ 44×44)
+     18) Landscape mobile
+     19) Hover capability (copy-btn em touch vs mouse)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1) TEMAS — VARIÁVEIS
+   ========================================================================== */
+
+/* ── 1a) Papel (light) — padrão ───────────────────────────────────────── */
+:root,
+:root[data-theme="light"] {
+  /* Superfícies */
+  --bg-app: #f5f6f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef0f4;
+  --bg-elevated: #ffffff;
+
+  /* Texto */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Bordas */
+  --border-color: #e4e7ee;
+  --border-strong: #cbd5e1;
+
+  /* Ações */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-tint: rgba(37, 99, 235, 0.08);
+  --primary-glow: rgba(37, 99, 235, 0.25);
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  /* Bubbles */
+  --bot-bubble: #ffffff;
+  --user-bubble: #2563eb;
+  --user-text: #ffffff;
+
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --backdrop-bg: rgba(15, 23, 42, 0.45);
+
+  /* Selection */
+  --selection-bg: rgba(37, 99, 235, 0.22);
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 2px 4px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 4px 8px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.12);
+  --shadow-sheet: 0 -8px 24px rgba(15, 23, 42, 0.12);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  /* Layout */
+  --topbar-height: 56px;
+  --status-height: 40px;
+  --config-width: 340px;
+
+  /* Tipografia */
+  --font-xs: 0.75rem;
+  --font-sm: 0.82rem;
+  --font-md: 0.9rem;
+  --font-lg: 0.95rem;
+  --font-xl: 1.1rem;
+
+  /* Transições */
+  --t-fast: 0.15s ease;
+  --t-mid: 0.25s ease-out;
+}
+
+/* ── 1b) Obsidiana (dark) ─────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  --bg-app: #0a0a0f;
+  --bg-surface: #13131a;
+  --bg-subtle: #1a1a24;
+  --bg-elevated: #1e1e2a;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --border-color: #27272f;
+  --border-strong: #3f3f52;
+
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-tint: rgba(59, 130, 246, 0.12);
+  --primary-glow: rgba(59, 130, 246, 0.35);
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+
+  --bot-bubble: #17171f;
+  --user-bubble: #2563eb;
+  --user-text: #ffffff;
+
+  --glass-bg: rgba(19, 19, 26, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --backdrop-bg: rgba(0, 0, 0, 0.65);
+
+  --selection-bg: rgba(59, 130, 246, 0.35);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.7);
+  --shadow-sheet: 0 -8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ── 1c) Obsidiana (auto + sistema dark) ──────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg-app: #0a0a0f;
+    --bg-surface: #13131a;
+    --bg-subtle: #1a1a24;
+    --bg-elevated: #1e1e2a;
+
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+
+    --border-color: #27272f;
+    --border-strong: #3f3f52;
+
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-tint: rgba(59, 130, 246, 0.12);
+    --primary-glow: rgba(59, 130, 246, 0.35);
+    --danger: #f87171;
+    --danger-hover: #ef4444;
+    --success: #22c55e;
+    --warning: #f59e0b;
+
+    --bot-bubble: #17171f;
+    --user-bubble: #2563eb;
+    --user-text: #ffffff;
+
+    --glass-bg: rgba(19, 19, 26, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --backdrop-bg: rgba(0, 0, 0, 0.65);
+
+    --selection-bg: rgba(59, 130, 246, 0.35);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.7);
+    --shadow-sheet: 0 -8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ── 1d) Aurora (premium gradient) ────────────────────────────────────── */
+:root[data-theme="aurora"] {
+  --bg-app: #080c18;
+  --bg-surface: #0d1220;
+  --bg-subtle: #141a2e;
+  --bg-elevated: #1a2038;
+
+  --text-primary: #f0f4ff;
+  --text-secondary: #9ca7c4;
+  --text-muted: #64708c;
+
+  --border-color: #1c2440;
+  --border-strong: #2a3558;
+
+  --primary: #8b5cf6;
+  --primary-hover: #a78bfa;
+  --primary-tint: rgba(139, 92, 246, 0.15);
+  --primary-glow: rgba(139, 92, 246, 0.45);
+  --danger: #fb7185;
+  --danger-hover: #f43f5e;
+  --success: #34d399;
+  --warning: #fbbf24;
+
+  --bot-bubble: #141a2e;
+  --user-bubble: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  --user-text: #ffffff;
+
+  --glass-bg: rgba(13, 18, 32, 0.72);
+  --glass-border: rgba(139, 92, 246, 0.18);
+  --backdrop-bg: rgba(4, 6, 16, 0.72);
+
+  --selection-bg: rgba(139, 92, 246, 0.35);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 24px rgba(139, 92, 246, 0.06);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 48px rgba(139, 92, 246, 0.1);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
+}
+
+
+/* ==========================================================================
+   2) RESET & BASE
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Aurora: gradiente radial sutil (purple topo, cyan bottom-right, pink left) */
+:root[data-theme="aurora"] body {
+  background-image:
+    radial-gradient(ellipse 100% 60% at 50% -10%, rgba(139, 92, 246, 0.25), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(34, 211, 238, 0.15), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 0% 50%, rgba(244, 114, 182, 0.10), transparent 55%);
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--text-primary);
+}
+
+/* Impede seleção acidental em botões/ícones */
+button,
+.btn,
+.chip {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--bg-subtle);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+
+/* ==========================================================================
+   3) APP SHELL & LAYOUT
+   ========================================================================== */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Aurora: app-shell transparente (mostra gradiente do body) */
+:root[data-theme="aurora"] .app-shell {
+  background: transparent;
+  box-shadow: none;
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+
+/* ==========================================================================
+   4) TOPBAR (glass)
+   ========================================================================== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.9rem;
+  gap: 0.75rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  min-height: var(--topbar-height);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+/* =========================================================
+   BRAND HEADER — Otimizado, Reativo e Theme-Safe
+   ========================================================= */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.45rem, 1.2vw, 0.75rem);
+  min-width: 0;
+  /* Evita que o glow do hover seja cortado caso o pai aperte */
+  padding-block: 0.15rem;
+}
+
+/* ---------- TÍTULO ---------- */
+.brand h1 {
+  position: relative;
+  margin: 0;
+  padding-block: 0.08em; /* evita cortar a perna do "g" com overflow: hidden */
+  padding-inline: 2px;
+  margin-inline: -2px;
+  min-width: 0;
+
+  /* Tipografia mais encorpada e responsiva */
+  font-size: clamp(1.05rem, 0.85rem + 1vw, var(--font-xl));
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .brand h1 {
+    /* Mistura a cor de texto do tema atual (currentColor) com --primary
+       para manter contraste perfeito em temas claros, escuros e Aurora */
+    background-image: linear-gradient(
+      110deg,
+      currentColor 0%,
+      currentColor 25%,
+      color-mix(in srgb, var(--primary) 65%, currentColor) 42%,
+      var(--primary) 50%,
+      color-mix(in srgb, var(--primary) 65%, currentColor) 58%,
+      currentColor 75%,
+      currentColor 100%
+    );
+    background-size: 200% 100%;
+    background-position: 0% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ragTitleFlow 7s ease-in-out infinite alternate;
+  }
+}
+
+/* Reação do título ao passar o mouse no cabeçalho */
+.brand:hover h1 {
+  transform: translateY(-1px);
+  filter:
+    saturate(1.35)
+    brightness(1.08)
+    drop-shadow(0 0 12px color-mix(in srgb, var(--primary) 35%, transparent));
+}
+
+/* Reação extra passando direto sobre o título */
+.brand h1:hover {
+  filter:
+    hue-rotate(18deg)
+    saturate(1.55)
+    brightness(1.12)
+    drop-shadow(0 0 16px color-mix(in srgb, var(--primary) 50%, transparent));
+}
+
+/* Feedback tátil no clique */
+.brand h1:active {
+  transform: scale(0.98);
+  filter:
+    hue-rotate(38deg)
+    saturate(1.75)
+    brightness(1.2)
+    drop-shadow(0 0 18px color-mix(in srgb, var(--primary) 65%, transparent));
+  transition-duration: 0.09s;
+}
+
+/* ---------- BADGE "100% LOCAL" ---------- */
+.brand-badge {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  user-select: none;
+
+  background: var(--primary-tint);
+  background-image: linear-gradient(
+    135deg,
+    var(--primary-tint) 0%,
+    color-mix(in srgb, var(--primary) 20%, transparent) 100%
+  );
+  color: var(--primary);
+
+  font-size: clamp(0.6rem, 0.56rem + 0.16vw, 0.7rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  padding: 0.34rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  box-shadow:
+    0 2px 10px -4px color-mix(in srgb, var(--primary) 40%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  animation: badgePulseGlow 4.5s ease-in-out infinite;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease,
+    filter 0.25s ease;
+}
+
+/* Feixe de luz diagonal que cruza a badge no hover */
+.brand-badge::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 55%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Flash radial elástico no clique */
+.brand-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--primary) 60%, white) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover no conjunto .brand */
+.brand:hover .brand-badge {
+  transform: translateY(-1px) scale(1.03);
+  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  box-shadow:
+    0 6px 18px -5px color-mix(in srgb, var(--primary) 55%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.brand:hover .brand-badge::before {
+  animation: badgeSheen 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hover direto na badge (shift cromático vivo) */
+.brand-badge:hover {
+  cursor: none;
+  filter: hue-rotate(18deg) saturate(1.35) brightness(1.08);
+}
+
+/* Clique com efeito mola + onda de cor */
+.brand-badge:active {
+  transform: translateY(1px) scale(0.93);
+  filter: hue-rotate(42deg) saturate(1.65) brightness(1.18);
+  box-shadow:
+    0 2px 8px -2px color-mix(in srgb, var(--primary) 70%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--primary) 26%, transparent);
+  transition-duration: 0.08s;
+}
+
+.brand-badge:active::after {
+  opacity: 0.55;
+  transform: scale(1.7);
+  transition-duration: 0.08s;
+}
+
+/* ---------- TEMA AURORA (Glassmorphism reforçado) ---------- */
+:root[data-theme="aurora"] .brand-badge {
+  border-color: var(--glass-border);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary-tint) 85%, rgba(255, 255, 255, 0.14)) 0%,
+    color-mix(in srgb, var(--primary) 24%, transparent) 100%
+  );
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  box-shadow:
+    0 4px 16px -6px color-mix(in srgb, var(--primary) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+:root[data-theme="aurora"] .brand:hover .brand-badge {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--glass-border));
+}
+
+/* ---------- KEYFRAMES ---------- */
+@keyframes ragTitleFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes badgePulseGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 2px 10px -4px color-mix(in srgb, var(--primary) 32%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 3px 16px -3px color-mix(in srgb, var(--primary) 58%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+}
+
+@keyframes badgeSheen {
+  0% {
+    transform: translateX(-160%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(340%) skewX(-20deg);
+  }
+}
+
+/* ---------- RESPONSIVIDADE MOBILE ---------- */
+@media (max-width: 480px) {
+  .brand-badge {
+    padding: 0.28rem 0.5rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* ---------- ACESSIBILIDADE ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .brand h1,
+  .brand-badge,
+  .brand:hover .brand-badge::before {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   5) STATUS BAR
+   ========================================================================== */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  gap: 0.75rem;
+  min-height: var(--status-height);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 9;
+}
+
+.status-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.status-info > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-loading {
+  background: var(--warning);
+  animation: dotPulse 1.6s ease-in-out infinite;
+}
+
+.dot-ready {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.dot-error {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.progress-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.progress-wrapper.hidden {
+  display: none;
+}
+
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 120px;
+  height: 6px;
+  border: none;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--border-color);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--primary), var(--primary-hover));
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+progress::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: var(--radius-full);
+}
+
+#model-progress-pct {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-xs);
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: right;
+}
+
+
+/* ==========================================================================
+   6) CONFIG PANEL — bottom-sheet mobile → sidebar desktop (glass)
+   ========================================================================== */
+
+.config-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 15;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.config-backdrop.hidden {
+  display: none;
+}
+
+.config-panel {
+  position: fixed;
+  inset: auto 0 0 0;
+  max-height: 85dvh;
+  width: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 1.25rem;
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  overflow-y: auto;
+  z-index: 20;
+  box-shadow: var(--shadow-sheet);
+  overscroll-behavior: contain;
+}
+
+.config-panel.hidden {
+  display: none;
+}
+
+.config-panel:not(.hidden) {
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.panel-header h2 {
+  font-size: var(--font-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-group > label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.005em;
+}
+
+select,
+textarea,
+input[type="text"] {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-md);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+  min-height: 44px;
+}
+
+:root[data-theme="aurora"] select,
+:root[data-theme="aurora"] textarea,
+:root[data-theme="aurora"] input[type="text"] {
+  background: rgba(8, 12, 24, 0.5);
+}
+
+select:focus,
+textarea:focus,
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint), 0 0 20px var(--primary-glow);
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+  min-height: 88px;
+}
+
+.file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+  min-height: 88px;
+  gap: 0.25rem;
+}
+
+:root[data-theme="aurora"] .file-dropzone {
+  background: rgba(8, 12, 24, 0.4);
+}
+
+.file-dropzone:hover,
+.file-dropzone:focus-within {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.file-dropzone.dragover {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+  transform: scale(1.01);
+}
+
+.file-dropzone span {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.file-dropzone small {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.doc-status {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.panel-footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.help-text {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+
+/* ==========================================================================
+   7) CHAT SECTION
+   ========================================================================== */
+.chat-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-app);
+  overflow: hidden;
+}
+
+/* Aurora: transparente (mostra gradiente do app-shell/body) */
+:root[data-theme="aurora"] .chat-section {
+  background: transparent;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  /* IMPORTANTE: sem `smooth`. JS adiciona tokens e define scrollTop em
+     cada token; `smooth` causaria "tremelicar" visual. */
+  scroll-behavior: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--border-color), var(--border-strong));
+  border-radius: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Feedback visual de geração em curso */
+.chat-messages[aria-busy="true"] {
+  cursor: progress;
+}
+
+
+/* ==========================================================================
+   8) MESSAGES & BUBBLES
+   ========================================================================== */
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+  animation: messageIn 0.28s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.bot {
+  align-self: flex-start;
+}
+
+.message-bubble {
+  position: relative;
+  padding: 0.8rem 1.05rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-lg);
+  line-height: 1.55;
+  box-shadow: var(--shadow-sm);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.message.user .message-bubble {
+  background: var(--user-bubble);
+  color: var(--user-text);
+  border-bottom-right-radius: 4px;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.message.bot .message-bubble {
+  background: var(--bot-bubble);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="aurora"] .message.bot .message-bubble {
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(139, 92, 246, 0.08);
+}
+
+/* Botão de cópia (injetado pelo JS nas respostas do bot).
+   Comportamento de visibilidade:
+     • Desktop mouse:     aparece em hover do bubble
+     • Desktop teclado:   aparece em focus/focus-visible do botão
+     • Touch puro:        sempre visível (ver §19 @media hover: none)
+   A regra `:focus` (não só `:focus-visible`) cobre tap-toque em mobile
+   — tap foca o botão em browsers modernos, então o botão fica visível. */
+.copy-btn {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--t-fast), background var(--t-fast), transform var(--t-fast), border-color var(--t-fast);
+  min-height: 28px;
+}
+
+.message.bot:hover .copy-btn,
+.copy-btn:focus,
+.copy-btn:focus-visible {
+  opacity: 1;
+}
+
+.copy-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--primary);
+  transform: scale(1.05);
+}
+
+/* Fontes consultadas (details/summary) */
+.message-sources {
+  margin-top: 0.35rem;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  padding-left: 0.4rem;
+}
+
+.message-sources details summary {
+  cursor: pointer;
+  user-select: none;
+  padding: 0.25rem 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color var(--t-fast);
+}
+
+.message-sources details summary:hover {
+  color: var(--text-primary);
+}
+
+.message-sources details summary::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform var(--t-fast);
+  color: var(--text-muted);
+}
+
+.message-sources details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.message-sources details summary::-webkit-details-marker {
+  display: none;
+}
+
+.message-sources ul {
+  margin-top: 0.35rem;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  list-style: disc;
+}
+
+.message-sources li {
+  line-height: 1.45;
+}
+
+
+/* ==========================================================================
+   9) SUGGESTIONS (chips)
+   --------------------------------------------------------------------------
+   Classe `.faq-suggestions` mantida por compatibilidade com HTML/JS
+   congelados. Renomear exigiria tocar 3 arquivos (index.html, app.js,
+   style.css) sem ganho visível ao usuário.
+   ========================================================================== */
+.faq-suggestions {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: transparent;
+  border-top: 1px solid var(--glass-border);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+}
+
+:root[data-theme="aurora"] .faq-suggestions {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+.faq-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.faq-suggestions:empty {
+  display: none;
+}
+
+.chip {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: var(--font-sm);
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  min-height: 36px;
+}
+
+.chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-tint);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.chip:active {
+  transform: translateY(0) scale(0.97);
+}
+
+
+/* ==========================================================================
+   10) CHAT INPUT AREA (glass)
+   ========================================================================== */
+.chat-input-area {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-top: 1px solid var(--glass-border);
+  flex-shrink: 0;
+  align-items: stretch;
+  position: relative;
+  z-index: 8;
+}
+
+.chat-input-area input[type="text"] {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: var(--font-lg);
+  min-width: 0;
+}
+
+.chat-input-area .btn {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.chat-input-area .btn.hidden {
+  display: none;
+}
+
+
+/* ==========================================================================
+   11) BUTTONS
+   ========================================================================== */
+.btn {
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast),
+    opacity var(--t-fast),
+    transform var(--t-fast),
+    box-shadow var(--t-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  min-height: 40px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-label {
+  /* Ocultável em contextos específicos (ex.: topbar em mobile) */
+  display: inline;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+:root[data-theme="aurora"] .btn-primary {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  box-shadow: 0 2px 12px rgba(139, 92, 246, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: 0 6px 20px var(--primary-glow);
+}
+
+:root[data-theme="aurora"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+  box-shadow: 0 8px 28px rgba(139, 92, 246, 0.55);
+}
+
+.btn-secondary {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: var(--text-secondary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+  font-family: inherit;
+}
+
+.btn-icon:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  transform: scale(1.05);
+}
+
+.btn-icon:active {
+  transform: scale(0.95);
+}
+
+.full-width {
+  width: 100%;
+}
+
+
+/* ==========================================================================
+   12) CONSENT DIALOG (<dialog>, glass)
+   ========================================================================== */
+.consent-dialog {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  max-width: 480px;
+  width: calc(100vw - 2rem);
+  max-height: 90dvh;
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: dialogIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.consent-dialog::backdrop {
+  background: var(--backdrop-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.25s ease-out;
+}
+
+.consent-form {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.consent-form h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.consent-subtitle {
+  font-size: var(--font-md);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.consent-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.consent-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  min-height: 44px;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
+}
+
+:root[data-theme="aurora"] .consent-option {
+  background: rgba(8, 12, 24, 0.55);
+}
+
+.consent-option:hover,
+.consent-option:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px var(--primary-glow);
+}
+
+/* Estado disabled (app.js desabilita GPU quando WebGPU não suportado).
+   Defesa em profundidade — app.js também seta style inline. Aqui
+   neutralizamos `:hover` que browsers aplicam a botões disabled
+   (Chrome/Firefox/Safari) para evitar feedback visual "vivo" em opção
+   indisponível. */
+.consent-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.consent-option:disabled:hover {
+  border-color: var(--border-color);
+  background: var(--bg-app);
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-theme="aurora"] .consent-option:disabled:hover {
+  background: rgba(8, 12, 24, 0.55);
+}
+
+.consent-skip {
+  background: transparent;
+  border-style: dashed;
+}
+
+.consent-skip:hover,
+.consent-skip:focus-visible {
+  background: var(--bg-subtle);
+  border-color: var(--text-secondary);
+}
+
+.consent-skip:disabled:hover {
+  border-color: var(--border-color);
+  background: transparent;
+}
+
+.consent-option strong {
+  font-size: var(--font-lg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.consent-meta {
+  font-size: var(--font-xs);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.consent-detail {
+  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-top: 0.15rem;
+}
+
+
+/* ==========================================================================
+   13) UTILITIES
+   ========================================================================== */
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ==========================================================================
+   14) ANIMAÇÕES
+   ========================================================================== */
+@keyframes dotPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 var(--warning);
+  }
+  50% {
+    opacity: 0.5;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* ==========================================================================
+   15) ACESSIBILIDADE — focus ring premium
+   ========================================================================== */
+
+/* Outline apenas para navegação por teclado (não polui clique/pointer) */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--primary-tint);
+  border-radius: 4px;
+}
+
+/* Garantir que botões e chips tenham outline customizado coerente */
+button:focus-visible,
+.chip:focus-visible,
+.consent-option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--primary-tint);
+}
+
+/* Respeita usuários que desabilitam animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ==========================================================================
+   16) RESPONSIVIDADE — mobile-first
+   ========================================================================== */
+
+/* Topbar em telas muito estreitas: esconde labels, mantém ícones */
+@media (max-width: 540px) {
+  .topbar-actions .btn-label {
+    display: none;
+  }
+
+  .brand-badge {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .status-bar {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .message {
+    max-width: 92%;
+  }
+
+  .chat-messages {
+    padding: 0.85rem;
+  }
+
+  .chat-input-area {
+    padding: 0.6rem 0.75rem;
+    padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .chat-input-area .btn-label {
+    /* Mantém labels de Enviar/Parar em mobile (ação principal) */
+    display: inline;
+  }
+
+  progress {
+    width: 80px;
+  }
+}
+
+/* Desktop (≥ 768px): painel vira sidebar docked, backdrop desativado */
+@media (min-width: 768px) {
+  .config-panel {
+    position: static;
+    inset: auto;
+    width: var(--config-width);
+    max-height: none;
+    border-radius: 0;
+    border-top: none;
+    border-right: 1px solid var(--glass-border);
+    box-shadow: none;
+    padding: 1.25rem;
+    flex-shrink: 0;
+    animation: none;
+  }
+
+  .config-panel:not(.hidden) {
+    animation: none;
+  }
+
+  .config-backdrop {
+    display: none !important;
+  }
+
+  .message {
+    max-width: 82%;
+  }
+
+  .chat-messages {
+    padding: 1.25rem;
+  }
+
+  .chat-input-area {
+    padding: 0.9rem 1.25rem;
+  }
+
+  .topbar {
+    padding: 0.75rem 1.25rem;
+  }
+
+  .status-bar {
+    padding: 0.5rem 1.25rem;
+  }
+
+  progress {
+    width: 140px;
+  }
+}
+
+/* Telas muito largas (≥ 1024px): respiro extra no chat */
+@media (min-width: 1024px) {
+  .config-panel {
+    width: 360px;
+  }
+
+  .message {
+    max-width: 78%;
+  }
+}
+
+
+/* ==========================================================================
+   17) POINTER COARSE — touch targets ≥ 44×44
+   ========================================================================== */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 1.25rem;
+  }
+
+  .chip {
+    min-height: 44px; /* WCAG 2.1 AAA SC 2.5.5 (era 40px) */
+    padding: 0.55rem 1rem;
+  }
+
+  select,
+  textarea,
+  input[type="text"] {
+    min-height: 44px;
+    font-size: 16px; /* previne zoom automático do iOS */
+  }
+
+  .consent-option {
+    padding: 1rem;
+    min-height: 64px;
+  }
+
+  .file-dropzone {
+    min-height: 100px;
+  }
+}
+
+
+/* ==========================================================================
+   18) LANDSCAPE MOBILE — evita cortes extremos em rotação
+   ========================================================================== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .config-panel {
+    max-height: 90dvh;
+  }
+
+  .chat-messages {
+    padding: 0.6rem 0.9rem;
+    gap: 0.6rem;
+  }
+
+  .status-bar {
+    min-height: 32px;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .topbar {
+    min-height: 48px;
+    padding: 0.4rem 0.75rem;
+  }
+}
+
+
+/* ==========================================================================
+   19) HOVER CAPABILITY — copy-btn visibilidade em touch vs mouse
+   --------------------------------------------------------------------------
+   Sem esta regra, `.copy-btn` fica sempre invisível em mobile:
+     • `:hover` não dispara em touch
+     • `:focus-visible` só ativa em foco por teclado
+     • `:focus` dispara em tap (correção na §8), mas browsers aplicam
+       `:focus` de forma inconsistente em buttons — alguns navegadores
+       não focam buttons em tap por padrão.
+
+   `@media (hover: none)` cobre o caso "dispositivo sem hover" (touch
+   puro, mobile, tablets). Em híbridos (touch + mouse), `hover: hover`
+   prevalece — usuário pode usar mouse para ver o botão normalmente.
+   ========================================================================== */
+@media (hover: none) {
+  .copy-btn {
+    opacity: 1;
+  }
+}

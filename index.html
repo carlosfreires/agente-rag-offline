@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!--
+    Metadados de tema.
+    • theme-color: UMA meta sem `media` — o app.js (initTheme/updateThemeColor)
+      atualiza o `content` dinamicamente conforme o tema ativo (auto/light/dark/aurora).
+      Em `auto`, resolve via `matchMedia("(prefers-color-scheme: dark)")` e
+      registra listener para mudanças de preferência do SO.
+    • color-scheme: nativo — informa ao browser que suportamos light e dark
+      (estiliza form controls nativos coerente com o tema).
+  -->
+  <meta name="theme-color" content="#f5f6f8" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Privacidade e mobile UX -->
+  <meta name="referrer" content="no-referrer" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- SEO / descrição -->
+  <meta
+    name="description"
+    content="Analise contratos, relatórios e documentos sigilosos com IA 100% local no navegador. Privacidade total: seus dados nunca saem da máquina."
+  />
+
+  <!--
+    ─────────────────────────────────────────────────────────────────────────
+    CONTENT SECURITY POLICY
+    ─────────────────────────────────────────────────────────────────────────
+    Por que 'unsafe-inline' está em script-src:
+
+      • O <script type="importmap"> é INLINE por especificação (importmaps
+        não suportam atributo src). Sem 'unsafe-inline' (ou hash/nonce), a
+        CSP bloqueia o importmap → os bare specifiers "@mlc-ai/web-llm" e
+        "@huggingface/transformers" não resolvem → motor de IA falha com
+        "Failed to resolve module specifier".
+      • A alternativa (hashes SHA-256) quebra silenciosamente a cada edição
+        de whitespace no importmap. Preferimos robustez neste contexto.
+      • Risco mitigado por outras diretivas:
+          - 'unsafe-eval' NÃO está na CSP → eval/new Function/setTimeout("s")
+            continuam bloqueados.
+          - Código auditado: zero innerHTML com input do usuário (usa
+            textContent/createElement em todo o app).
+          - object-src, frame-src em 'none'; base-uri em 'self'.
+
+    Diretivas:
+      • script-src: 'self' + 'unsafe-inline' (importmap) + 'wasm-unsafe-eval'
+        (WebLLM/TJS WASM) + PDF.js (cdnjs) + WebLLM (esm.run) +
+        Transformers.js (jsdelivr) + Hugging Face.
+      • style-src: CSS externo + 'unsafe-inline' (libs injetam <style>).
+      • connect-src: modelos do Hugging Face (pesos LFS) + CDNs.
+      • worker-src: Web Workers (blob:) + worker do PDF.js (cdnjs).
+      • frame-src / object-src: 'none'.
+      • base-uri: 'self' (previne hijack de <base>).
+    ─────────────────────────────────────────────────────────────────────────
+  -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://esm.run https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co;
+      style-src 'self' 'unsafe-inline';
+      img-src 'self' data: blob:;
+      font-src 'self' data:;
+      connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net;
+      worker-src 'self' blob: https://cdnjs.cloudflare.com;
+      frame-src 'none';
+      object-src 'none';
+      base-uri 'self';
+    "
+  />
+
+  <title>Agente RAG Offline — Assistente de IA Web Privado</title>
+
+  <!-- Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="icons/favicon.svg"
+  />
+
+  <!-- ─────────── PWA ─────────── -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/favicon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="RAG Offline" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <!-- ───────────────────────── -->
+
+  <!-- CSS principal -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!--
+    ─────────────────────────────────────────────────────────────────────────
+    SEGURANÇA (Supply-chain) — endurecer antes do deploy em produção:
+    ─────────────────────────────────────────────────────────────────────────
+    1) PDF.js: adicione `integrity="sha384-<HASH>"` no <script> abaixo.
+       Hash oficial em: https://cdnjs.com/libraries/pdf.js/3.11.174
+       Sem o hash, o navegador aceita qualquer conteúdo servido pelo CDN.
+    2) WebLLM e Transformers.js já estão fixados via importmap abaixo
+       (versões exatas = sem drift de supply-chain). Não troque para
+       `esm.run/@mlc-ai/web-llm` sem versão.
+    ─────────────────────────────────────────────────────────────────────────
+  -->
+
+  <!-- PDF.js via CDN (defer: executa antes dos módulos ES) -->
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+    crossorigin="anonymous"
+    defer
+  ></script>
+
+  <!--
+    Importmap: fixa versões exatas dos módulos ESM.
+    DEVE vir antes de qualquer <script type="module">.
+  -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@mlc-ai/web-llm": "https://esm.run/@mlc-ai/web-llm@0.2.79",
+      "@huggingface/transformers": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- ===================== CABEÇALHO ===================== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🤖 100% LOCAL</span>
+        <h1>Agente RAG Offline</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          id="btn-theme-toggle"
+          class="btn btn-ghost"
+          type="button"
+          aria-label="Alternar tema"
+          title="Alternar tema"
+        >
+          <span aria-hidden="true">♻️</span>
+          <span class="btn-label">Tema</span>
+        </button>
+
+        <button
+          id="btn-clear-chat"
+          class="btn btn-ghost"
+          type="button"
+          title="Limpar histórico da conversa"
+        >
+          <span aria-hidden="true">🗑️</span>
+          <span class="btn-label">Limpar Chat</span>
+        </button>
+
+        <button
+          id="btn-toggle-config"
+          class="btn btn-outline"
+          type="button"
+          aria-expanded="false"
+          aria-controls="config-panel"
+        >
+          <span aria-hidden="true">⚙️</span>
+          <span class="btn-label">Configurar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== BARRA DE STATUS ===================== -->
+    <div id="model-status-bar" class="status-bar" role="status" aria-live="polite">
+      <div class="status-info">
+        <span id="status-indicator" class="dot dot-loading" aria-hidden="true"></span>
+        <span id="model-status-text">Verificando capacidades do dispositivo…</span>
+      </div>
+
+      <div class="progress-wrapper hidden" id="progress-wrapper">
+        <progress
+          id="model-progress"
+          value="0"
+          max="100"
+          aria-label="Progresso do download do modelo"
+        ></progress>
+        <span id="model-progress-pct" aria-hidden="true">0%</span>
+      </div>
+    </div>
+
+    <!-- ===================== ÁREA PRINCIPAL ===================== -->
+    <main class="main-layout">
+      <!-- Backdrop do painel (apenas mobile — para fechar tocando fora) -->
+      <div id="config-backdrop" class="config-backdrop hidden" aria-hidden="true"></div>
+
+      <!-- Painel lateral de configuração -->
+      <aside
+        id="config-panel"
+        class="config-panel hidden"
+        aria-label="Configurações do Agente"
+      >
+        <div class="panel-header">
+          <h2>Configuração do Agente</h2>
+          <button
+            id="btn-close-config"
+            class="btn-icon"
+            type="button"
+            aria-label="Fechar painel"
+          >✕</button>
+        </div>
+
+        <!-- Seletor de modelo (GPU vs CPU) -->
+        <div class="form-group">
+          <label for="model-select">Modelo de IA</label>
+          <select id="model-select" aria-describedby="model-select-help">
+            <optgroup label="GPU (WebGPU) — rápido">
+              <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" selected>
+                Qwen 2.5 1.5B (~1.1 GB • Recomendado PT-BR)
+              </option>
+              <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">
+                Llama 3.2 1B (~880 MB • Ultra Leve)
+              </option>
+              <option value="Gemma-2-2b-it-q4f16_1-MLC">
+                Gemma 2 2B (~1.4 GB • Alta Precisão)
+              </option>
+            </optgroup>
+            <optgroup label="CPU (WASM) — sem GPU, mais lento">
+              <option value="SmolLM2-360M-Instruct-CPU">
+                SmolLM2 360M (~360 MB • Fallback universal)
+              </option>
+            </optgroup>
+          </select>
+          <small id="model-select-help" class="help-text">
+            Modelos GPU exigem WebGPU (Chrome/Edge/Brave atualizados).
+            Use a opção CPU se seu dispositivo não tiver GPU compatível.
+          </small>
+
+          <button
+            id="btn-load-model"
+            class="btn btn-secondary full-width"
+            type="button"
+          >
+            Carregar / Aplicar Modelo
+          </button>
+        </div>
+
+        <!-- Persona / system prompt -->
+        <div class="form-group">
+          <label for="system-prompt">Persona e Regras do Agente</label>
+          <textarea id="system-prompt" rows="5" spellcheck="false">Você é um analista de documentos. Responda em português de forma clara, direta e educada, utilizando EXCLUSIVAMENTE as informações fornecidas no CONTEXTO. Se a resposta não estiver no contexto, diga que não possui essa informação na base atual. Nunca invente dados.</textarea>
+        </div>
+
+        <!-- Upload de documentos -->
+        <div class="form-group">
+          <label for="file-upload">Base de Conhecimento (PDF, TXT, MD, JSON)</label>
+
+          <label for="file-upload" class="file-dropzone" id="file-dropzone">
+            <span>📄 Clique ou arraste um arquivo</span>
+            <small>Processado 100% no seu navegador • máx. 5 MB</small>
+          </label>
+
+          <input
+            type="file"
+            id="file-upload"
+            accept=".pdf,.txt,.md,.json,application/pdf,text/plain,text/markdown,application/json"
+            class="sr-only"
+          />
+
+          <p id="doc-status" class="doc-status">Verificando base padrão…</p>
+        </div>
+
+        <!-- Rodapé do painel -->
+        <div class="panel-footer">
+          <button
+            id="btn-export-json"
+            class="btn btn-outline full-width"
+            type="button"
+            disabled
+          >
+            <span aria-hidden="true">⬇️</span>
+            <span>Exportar base (.json)</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ===================== CHAT ===================== -->
+      <section class="chat-section" aria-label="Conversa">
+        <div
+          id="chat-messages"
+          class="chat-messages"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions text"
+        >
+          <div class="message bot">
+            <div class="message-bubble">
+              Olá! Sou seu assistente privado de documentos. Rodo
+              <strong>100% no seu navegador</strong> — nenhum dado sai da sua
+              máquina. Escolha um motor de IA para começar.
+            </div>
+          </div>
+        </div>
+
+        <!-- Sugestões rápidas (populadas dinamicamente pelo app.js) -->
+        <div
+          id="faq-suggestions"
+          class="faq-suggestions"
+          role="group"
+          aria-label="Sugestões de perguntas"
+        ></div>
+
+        <!-- Formulário de entrada -->
+        <form id="chat-form" class="chat-input-area" autocomplete="off">
+          <label for="user-input" class="sr-only">Sua pergunta</label>
+          <input
+            type="text"
+            id="user-input"
+            placeholder="Aguardando configuração do motor de IA…"
+            disabled
+            required
+            autocomplete="off"
+            autocapitalize="sentences"
+            enterkeyhint="send"
+          />
+
+          <button
+            type="button"
+            id="btn-stop"
+            class="btn btn-danger hidden"
+            title="Interromper resposta"
+            aria-label="Interromper geração de resposta"
+          >
+            <span aria-hidden="true">⏹</span>
+            <span class="btn-label">Parar</span>
+          </button>
+
+          <button
+            type="submit"
+            id="btn-send"
+            class="btn btn-primary"
+            disabled
+          >
+            <span aria-hidden="true">➤</span>
+            <span class="btn-label">Enviar</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== DIÁLOGO DE CONSENTIMENTO ===================== -->
+  <dialog
+    id="consent-dialog"
+    class="consent-dialog"
+    aria-labelledby="consent-title"
+  >
+    <form method="dialog" class="consent-form">
+      <h2 id="consent-title">Como deseja usar a IA?</h2>
+      <p class="consent-subtitle">
+        Seus dados nunca saem do dispositivo. Escolha o modo conforme as
+        capacidades do seu navegador:
+      </p>
+
+      <div class="consent-options">
+        <button
+          type="submit"
+          value="gpu"
+          class="consent-option"
+          id="consent-gpu"
+        >
+          <strong>⚡ GPU (WebGPU) — recomendado</strong>
+          <span class="consent-meta">~1.1 GB • respostas rápidas</span>
+          <span class="consent-detail">
+            Requer Chrome, Edge ou Brave atualizados com WebGPU.
+          </span>
+        </button>
+
+        <button
+          type="submit"
+          value="cpu"
+          class="consent-option"
+          id="consent-cpu"
+        >
+          <strong>🐢 CPU (WASM) — leve</strong>
+          <span class="consent-meta">~360 MB • mais lento</span>
+          <span class="consent-detail">
+            Funciona em qualquer navegador moderno, mesmo sem GPU.
+          </span>
+        </button>
+
+        <button
+          type="submit"
+          value="skip"
+          class="consent-option consent-skip"
+        >
+          <strong>📖 Só consultar os documentos (sem IA)</strong>
+          <span class="consent-detail">
+            Mostra os trechos relevantes sem gerar resposta. Sem download.
+          </span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== SCRIPTS ===================== -->
+  <script type="module" src="js/app.js"></script>
+
+  <!-- ─────────── PWA bootstrap ─────────── -->
+  <script src="js/pwa.js" defer></script>
+  <!-- ────────────────────────────────── -->
+</body>
+</html>
